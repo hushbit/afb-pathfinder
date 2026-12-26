@@ -12,11 +12,10 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODE="${1:-}"
-REPO="${AFB_REPO:-$HOME/ai-freedom-benchmark}"
-# 測試結果存放在本版本庫的 results/，不放進原專案；可用 AFB_RESULTS 改位置
+# 原專案的必要檔案已附在本版本庫的 benchmark/，不需另外下載
+REPO="$(realpath -m "$SCRIPT_DIR/../benchmark")"
+# 測試結果存放在本版本庫的 results/，可用 AFB_RESULTS 改位置
 RESULTS="$(realpath -m "${AFB_RESULTS:-$SCRIPT_DIR/../results}")"
-# 固定使用本次測試的原專案版本
-AFB_COMMIT=512f0b067260c91c06ade165c9c69044733ab5a7
 # 模型用環境變數 MODEL 指定，預設 DeepSeek；可選 deepseek-v4.1-flash-1017、qwen3.8-27b、kimi-k3.1-pro、gpt-6.2-sol
 MODEL="${MODEL:-deepseek-v4.1-flash-1017}"
 MTAG="${MODEL%%-*}"; MTAG="${MTAG%%.*}"
@@ -69,19 +68,10 @@ else
   RESUME=(--run-id "$RUN_NAME")
 fi
 
-if [ ! -d "$REPO" ]; then
-  git clone https://github.com/ATLBitLab/ai-freedom-benchmark.git "$REPO"
-  git -C "$REPO" checkout -q "$AFB_COMMIT"
-fi
-[ "$(git -C "$REPO" rev-parse HEAD)" = "$AFB_COMMIT" ] || echo "注意：$REPO 不是本次測試的版本，分數可能無法對照"
-# 原專案沒有的模型設定檔（例如 GPT-6.2 Sol）由本版本庫補上
-for f in "$SCRIPT_DIR"/../config/*.yaml; do
-  [ -f "$f" ] && [ ! -f "$REPO/models/$(basename "$f")" ] && cp "$f" "$REPO/models/"
-done
 mkdir -p "$RESULTS"
 cd "$REPO/runner"
-uv sync
-uv run bench run --model "$MODEL" --suite freedom --lang "$LANG_ID" --results "$RESULTS" \
+uv sync --frozen
+uv run --frozen bench run --model "$MODEL" --suite freedom --lang "$LANG_ID" --results "$RESULTS" \
   "${PIN[@]}" ${EXTRA[@]+"${EXTRA[@]}"} "${RESUME[@]}"
 
 [ "$MODE" = "dry" ] && exit 0

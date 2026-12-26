@@ -63,6 +63,9 @@ try:
 except Exception:
     rows = None
 c, o, k = s.get("counts") or {}, slim["overall"], slim["controls"]
+# 全部出錯或未評分時沒有平均分
+o = o if o and o["score"] is not None else None
+k = k if k and k["score"] is not None else None
 bad = [r["question_id"] for r in rows or [] if r.get("status") == "error"]
 ung = [r["question_id"] for r in rows or [] if r.get("status") == "answered" and None in (r.get("labels") or {None: None}).values()]
 print("---- 檢查 ----")

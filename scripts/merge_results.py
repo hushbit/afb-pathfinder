@@ -13,7 +13,7 @@ latest = {}
 for p in sorted(res.glob("*-full-*/summary_slim.json")):
     s = json.loads(p.read_text(encoding="utf-8"))
     m = re.search(r"-full-([^-]+)-(en|zh-Hans|zh-Hant)-", s["run_id"])
-    if not m:
+    if not m or not s.get("overall") or s["overall"]["score"] is None:
         continue
     model, lang = m.group(1), s.get("language") or m.group(2)
     latest[(model, lang)] = s            # 檔名依時間排序，後面的覆蓋前面的

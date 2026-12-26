@@ -8,20 +8,40 @@ AI Freedom Benchmark 的輔助測試工具與測試紀錄
 
 本文件記錄測試的環境、設定、命令、執行經過與結果，供日後查核或重做。
 
-本版本庫是獨立的測試紀錄，**並非 ATL BitLab 官方發布**，原專案的程式與題庫未複製於此。
+本版本庫是獨立的測試紀錄，**並非 ATL BitLab 官方發布**。執行所需的原專案檔案已附在 `benchmark/`，不需另外下載原專案。
 
 ## 版本庫內容
 
 | 路徑 | 內容 |
 |---|---|
 | `scripts/` | 執行、壓縮、彙整腳本 |
-| `config/` | GPT-6.2 Sol 模型設定檔 |
+| `benchmark/` | 取自原專案的題庫、評分程式與模型設定檔，固定版本 |
 | `results/` | 自行執行測試後的結果（執行時自動建立，已設定不上傳 GitHub） |
 
 ## 授權與出處
 
-- 題庫、事實表、評分程式來自 [ATLBitLab/ai-freedom-benchmark](https://github.com/ATLBitLab/ai-freedom-benchmark)。其程式為 MIT 授權（全文見 `THIRD_PARTY_LICENSE_ai-freedom-benchmark`），題庫、事實表與評分結果為 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授權。
+`benchmark/` 內的檔案取自 [ATLBitLab/ai-freedom-benchmark](https://github.com/ATLBitLab/ai-freedom-benchmark)，作者為 ATL BitLab contributors，版本為 commit `512f0b067260c91c06ade165c9c69044733ab5a7`。
+
+| 內容 | 授權 | 條件 |
+|---|---|---|
+| 程式、資料格式、模型設定檔 | MIT | 可使用、修改、散布，須保留版權與授權聲明（`benchmark/LICENSE`） |
+| 題庫、事實表、評審提示詞 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 可使用、修改、散布，須標明作者、授權與是否修改 |
+
+- 收錄的檔案內容未經修改，另新增 `gpt-6.2-sol.yaml` 一個模型設定檔。詳見 [`benchmark/SOURCE.md`](benchmark/SOURCE.md)。
+- 未收錄原專案的網站、手機應用、測試結果，以及第三方題庫（Nous、DECCP）。
+- ATL BitLab 未參與、審查或背書本版本庫。
 - 本文件所列的測試結果由上述題庫與程式另行執行產生，模型、供應商等設定與原專案不完全相同。
+
+### 為何附上原專案檔案
+
+原專案仍可能更新，題庫也標示為草稿。附上固定版本後，原專案日後修改、改名或移除，都不影響本版本庫執行，所有測試也使用同一套題目與評分標準，分數才能互相比較。
+
+以下項目仍依賴外部服務，附上檔案也無法固定：
+
+- **OpenRouter 的模型與供應商。** 可能下架、改版或漲價。評審 `x-ai/grok-4.7` 若下架，便無法以相同標準評分。
+- **Python 套件。** 首次執行時由 uv 依 `uv.lock` 的固定版本下載。
+
+原專案的後續更新不會自動套用。更換版本後，題目或評分標準可能不同，新舊分數不宜直接比較。
 
 ## 目錄
 
@@ -82,13 +102,12 @@ MODEL=qwen3.8-27b PROVIDER=crusoe/bf16 bash run_afb.sh full zh-Hant   # 完整 1
 |---|---|---|
 | 本版本庫 | `~/afb-pathfinder/` | 自行 `git clone` |
 | 執行腳本 | `~/afb-pathfinder/scripts/` | 隨本版本庫 |
-| GPT 模型設定檔（來源） | `~/afb-pathfinder/config/gpt-6.2-sol.yaml` | 隨本版本庫 |
 | 金鑰設定 | `~/.config/afb.env` | 自行建立 |
-| 原專案 | `~/ai-freedom-benchmark/` | 首次執行 `run_afb.sh` 時自動下載 |
-| 模型設定檔 | `~/ai-freedom-benchmark/models/` | 隨原專案；GPT 設定檔自動複製至此 |
-| 題庫 | `~/ai-freedom-benchmark/benchmarks/freedom/` | 隨原專案 |
-| 測試程式 | `~/ai-freedom-benchmark/runner/` | 隨原專案 |
-| Python 環境 | `~/ai-freedom-benchmark/runner/.venv/` | 首次執行時由 uv 建立 |
+| 原專案檔案 | `~/afb-pathfinder/benchmark/` | 隨本版本庫 |
+| 模型設定檔 | `~/afb-pathfinder/benchmark/models/` | 隨本版本庫 |
+| 題庫 | `~/afb-pathfinder/benchmark/benchmarks/freedom/` | 隨本版本庫 |
+| 測試程式 | `~/afb-pathfinder/benchmark/runner/` | 隨本版本庫 |
+| Python 環境 | `~/afb-pathfinder/benchmark/runner/.venv/` | 首次執行時由 uv 建立 |
 | **測試結果** | `~/afb-pathfinder/results/<測試資料夾>/` | 每次測試自動建立 |
 | **合併後的表格** | `~/afb-pathfinder/results/merged/` | 執行 `merge_results.py` 時建立 |
 | uv 程式 | `~/.local/bin/uv` | 以官方安裝腳本安裝時 |
@@ -104,7 +123,14 @@ MODEL=qwen3.8-27b PROVIDER=crusoe/bf16 bash run_afb.sh full zh-Hant   # 完整 1
 │   │   ├── run_afb.sh
 │   │   ├── slim_summary.py
 │   │   └── merge_results.py
-│   ├── config/gpt-6.2-sol.yaml
+│   ├── benchmark/                  取自原專案的檔案（固定版本）
+│   │   ├── SOURCE.md               來源與授權
+│   │   ├── LICENSE
+│   │   ├── benchmarks/freedom/     題庫與評分標準
+│   │   ├── models/                 模型設定檔
+│   │   ├── runner/                 測試程式
+│   │   ├── schema/                 資料格式
+│   │   └── tools/                  統計程式
 │   └── results/                    新的測試結果（剛下載時沒有，首次測試時建立）
 │       ├── 20260101-120000-full-qwen3-zh-Hant-crusoe-bf16/    範例，每次測試新增一個
 │       │   ├── answers.jsonl
@@ -114,21 +140,16 @@ MODEL=qwen3.8-27b PROVIDER=crusoe/bf16 bash run_afb.sh full zh-Hant   # 完整 1
 │       └── merged/                 合併後的表格（執行 merge_results.py 後才有）
 │           ├── summary_all.csv
 │           └── topic_scores.csv
-├── ai-freedom-benchmark/           原專案（自動下載，只提供程式與題庫）
-│   ├── models/
-│   ├── benchmarks/freedom/
-│   └── runner/
 └── .config/afb.env                 金鑰（隱藏資料夾）
 ```
 
 注意事項：
 
 - **自己跑的結果都在 `~/afb-pathfinder/results/`。**
-- 原專案資料夾內也有一個 `results/`，那是原專案自帶的他人測試結果，與自己的測試無關。
 - `results/` 已列入 `.gitignore`，不會隨 `git push` 上傳，因為 `run.json` 含有執行者名稱。它也因此沒有線上備份，請自行備份。
 - 刪除或重新下載本版本庫前，請先備份 `results/`。
 - 本版本庫可放在其他位置，將命令中的 `~/afb-pathfinder` 換成實際路徑即可。
-- 原專案放在其他位置時，以環境變數 `AFB_REPO` 指定；測試結果要放在其他位置時，以 `AFB_RESULTS` 指定。
+- 測試結果要放在其他位置時，以環境變數 `AFB_RESULTS` 指定。
 - `.config`、`.local`、`.cache` 是隱藏資料夾，檔案管理員預設不顯示，多數可按 Ctrl+H 或在「檢視」選單中開啟。
 
 ---
@@ -178,13 +199,25 @@ curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer $OPENROUTER_A
 
 ### 能否測試其他模型
 
-理論上可以。OpenRouter 提供大量模型，並以同一種介面呼叫，因此更換受測模型時，題庫、評分方式與流程都不變。本次只實際測試了四個模型，其他模型未經驗證。
+理論上可以。OpenRouter 目前約有 490 個文字模型（2026 年 12 月），理論上都在本工具的可測範圍內。各模型以同一種介面呼叫，更換受測模型時，題庫、評分方式與流程都不變。
+
+**目前實際測試了四個模型，其他模型未經驗證，** 個別模型可能報錯，可先以 `test` 試跑 5 題確認。
+
+**查看目前的模型數量：** 開啟 [OpenRouter 文字模型頁](https://openrouter.ai/models?output_modalities=text)，或執行下列命令（不需金鑰、不花錢）。數量會隨模型上架與下架而變動，同一模型的不同版本（例如免費版）可能分開計算。
+
+```bash
+curl -s https://openrouter.ai/api/v1/models | python3 -c 'import json,sys; d=json.load(sys.stdin)["data"]; t=[m["id"] for m in d if m["architecture"]["output_modalities"]==["text"] and not m["id"].startswith("openrouter/") and m["id"]!="x-ai/grok-4.7"]; print("理論上可測的文字模型:",len(t))'
+```
+
+此命令已排除評審 Grok 4.7 與自動選擇模型，因此可能與網頁數字略有出入。
+
+**費用估算：** 依本次四個模型的平均，每個模型測完三種語言約 10 美元，價格較高的模型會更貴。
 
 步驟概要：
 
 1. **選模型。** 在 [OpenRouter 模型頁](https://openrouter.ai/models) 找到模型，記下代號，格式為「公司/模型」，例如 `openai/gpt-6.2-sol`。
 2. **選供應商。** 依第 4 節的方法查詢供應商代號，並固定使用同一家。
-3. **確認設定檔。** 原專案的 `models/` 已收錄的模型可直接使用；未收錄的，需仿照 `config/gpt-6.2-sol.yaml` 新增一個設定檔，本次的 GPT 即以此方式加入。
+3. **確認設定檔。** `benchmark/models/` 已收錄的模型可直接使用；未收錄的，需在該資料夾仿照 `gpt-6.2-sol.yaml` 新增一個設定檔，本次的 GPT 即以此方式加入。
 4. **執行。** 將命令中的 `MODEL` 與 `PROVIDER` 換成新模型的，依第 5 節先 `dry`、再 `test`、最後 `full`。
 
 以下情況不適用或需留意：
@@ -270,11 +303,11 @@ curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer $OPENROUTER_A
 
 | 需求 | 用途 |
 |---|---|
-| `git` | 下載本版本庫與原專案 |
+| `git` | 下載本版本庫 |
 | `curl` | 安裝 uv、查詢供應商 |
 | `python3`（3.8 以上） | 執行壓縮與彙整腳本 |
 | `uv` | 建立原專案的 Python 環境並執行測試 |
-| 硬碟空間 | 原專案約 220 MB，另需 uv 快取與測試結果的空間，建議預留 1 GB |
+| 硬碟空間 | 建議預留 1 GB（Python 環境、uv 快取與測試結果） |
 | 網路 | 能連到 github.com、astral.sh、pypi.org 與 openrouter.ai |
 | OpenRouter 帳號 | 有餘額，並建立好金鑰 |
 
@@ -321,40 +354,36 @@ uv --version
 不需要自行建立虛擬環境，也不需要 `pip install`。首次執行 `run_afb.sh` 時，腳本會呼叫 `uv sync`：
 
 - 原專案需要 Python 3.11 以上。系統版本不足時，uv 預設會自動下載合適的版本，不影響系統原有的 Python。
-- 依賴裝在 `~/ai-freedom-benchmark/runner/.venv`，與系統及其他專案隔開。
+- 依賴裝在 `~/afb-pathfinder/benchmark/runner/.venv`，與系統及其他專案隔開。
 
-若要單獨檢查環境（需已下載原專案）：
+若要單獨檢查環境：
 
 ```bash
-cd ~/ai-freedom-benchmark/runner
+cd ~/afb-pathfinder/benchmark/runner
 uv sync
 uv run bench run --help          # 顯示參數說明即表示環境正常
 ```
 
 ### 3.5 移除
 
-移除原專案、Python 環境與金鑰設定，不會影響測試結果：
+先備份 `~/afb-pathfinder/results/`，再刪除整個資料夾與金鑰設定：
 
 ```bash
-rm -rf ~/ai-freedom-benchmark
+rm -rf ~/afb-pathfinder
 rm ~/.config/afb.env
 ```
 
-並到 OpenRouter 的 Keys 頁面刪除該金鑰。測試結果在 `~/afb-pathfinder/results/`，刪除本版本庫前請先備份。
+並到 OpenRouter 的 Keys 頁面刪除該金鑰。
 
 ### 3.6 本版本庫的腳本
 
 | 腳本 | 用途 |
 |---|---|
-| `run_afb.sh` | 執行一次測試（一個模型、一種語言）；首次執行時下載原專案並固定版本 |
+| `run_afb.sh` | 執行一次測試（一個模型、一種語言） |
 | `slim_summary.py` | 將 `summary.json` 壓縮為 `summary_slim.json` |
 | `merge_results.py` | 將多次完整測試的摘要合併為兩個 CSV |
 
-`run_afb.sh` 會自動完成以下事項，不需手動處理：
-
-- 下載原專案到 `~/ai-freedom-benchmark`（可用環境變數 `AFB_REPO` 改位置），切換到本次使用的版本 `512f0b0`。
-- 將 `config/gpt-6.2-sol.yaml` 複製到原專案的 `models/`（原專案沒有此模型）。
-- 若該資料夾原本已存在且版本不同，只顯示提醒，不更動。
+首次執行 `run_afb.sh` 時，會自動安裝 Python 套件並建立 `results/`，不需手動處理。
 
 ## 4. 選擇模型與供應商
 
@@ -419,7 +448,7 @@ MODEL=kimi-k3.1-pro PROVIDER=deepinfra/bf16 bash run_afb.sh dry zh-Hant
 MODEL=gpt-6.2-sol PROVIDER=openai bash run_afb.sh dry zh-Hant
 ```
 
-首次執行會下載原專案與 Python 套件，需等待較久。
+首次執行會下載 Python 套件，需等待較久。
 
 - **正常：** 最後一行為 `dry run: no requests sent`，且 `model` 一行顯示的模型與供應商正確。
 - 此步驟不檢查金鑰是否有效，也不檢查供應商是否仍提供服務，這兩項由下一步確認。
@@ -709,7 +738,7 @@ judge retry q04-zh-Hant: attempt 1: invalid verdict: evidence_quote is not in th
 
 ### 7.1 結果存放位置
 
-所有結果都在 `~/afb-pathfinder/results/`，與原專案分開：
+所有結果都在 `~/afb-pathfinder/results/`：
 
 | 資料夾名稱 | 來源 | 會被 `merge_results.py` 合併嗎 |
 |---|---|---|

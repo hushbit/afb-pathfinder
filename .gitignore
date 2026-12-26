@@ -1,0 +1,7 @@
+*.env
+.env*
+afb.env
+__pycache__/
+*.tar.gz
+.DS_Store
+/results/
